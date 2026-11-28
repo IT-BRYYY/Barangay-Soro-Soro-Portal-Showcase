@@ -1,30 +1,52 @@
+<img src="assets/portal-logo.png" alt="Barangay Soro Soro" width="84">
+
 # Barangay Soro Soro Resident Portal
 
-A BSIT capstone for requesting barangay services online. A resident can submit a document request, keep its reference number, and return to check when the document is ready for pickup. Barangay staff review requests from a separate admin workspace.
+**Trimex Colleges · BSIT capstone**
+Java 21 · Spring Boot · Spring Security · Thymeleaf · PostgreSQL
 
-## A document request from submission to pickup
+A resident applying for a clearance needs to know two things: **has the barangay approved it, and is it ready to collect?** The portal tracks those as separate steps. Residents submit requests online and follow them by reference number. Staff use a separate queue to review requests, mark documents ready for pickup, and record collection.
 
-| Step | What the portal does |
+[Open the resident portal](https://sorosoroservices.com)
+
+## Follow one clearance request
+
+A resident needs a barangay clearance for a job application. They choose **Barangay Clearance**, enter the purpose and contact number, and receive a reference such as `DOC-000001`. Staff can search for that same reference when the resident follows up.
+
+```mermaid
+stateDiagram-v2
+    direction TB
+    [*] --> Pending : Resident submits
+    Pending --> Cancelled : Resident cancels
+    Pending --> Rejected : Staff decline
+    Pending --> Approved : Staff approve
+    Approved --> ReadyForPickup : Document prepared
+    ReadyForPickup --> Claimed : Resident collects
+```
+
+Approval creates a notification tied to the same reference. When the resident signs back in, their history shows the current status. Staff can mark the document claimed only after it reaches **Ready for Pickup**.
+
+## Engineering decisions behind the workflow
+
+| Situation | How the backend handles it |
 | --- | --- |
-| Submit | A signed-in resident chooses a certificate, clearance, or certificate of indigency and enters the purpose and contact number. The portal assigns a reference such as `DOC-000001`. |
-| Review | An admin can search the queue by reference, open a pending request, and approve or reject it. |
-| Notify | Approval saves the new status and a resident notification in the same database transaction. The message includes the document type and reference number. |
-| Collect | Staff mark an approved document ready for pickup, then mark it claimed after collection. Residents can follow the status in their request history. |
+| A resident double-clicks Submit | Within one application instance, submissions from the same resident are serialized. A matching pending request with the same document type and purpose in the preceding 15 seconds is treated as a repeat. |
+| Two staff members review the same request | The approval handler requires a pending request. A JPA version field detects a conflicting write if both staff members loaded the same version. |
+| A resident returns after staff approve a request | The approval handler saves the status change and the resident’s notification in one PostgreSQL transaction. The history page loads requests for the signed-in username. |
+| A resident submits another request while several are waiting | The backend checks the pending count before saving. Once the resident has five pending document requests, it asks them to wait or cancel one. |
 
-## Backend implementation
+## Services across the portal
 
-- Java 21 and Spring Boot serve role-specific Thymeleaf pages. Spring Security handles sign-in and role-based access to the resident and admin areas.
-- Spring Data JPA persists requests and notifications in PostgreSQL. The request history query uses the signed-in resident’s username.
-- Document requests use optimistic locking to detect competing updates. The approval handler checks that the current status is pending before changing it.
-- Submission validation checks the contact number and purpose length. A short duplicate-submission window handles accidental double-clicks, and each resident can have up to five pending document requests.
+| Service | Resident experience | Staff workspace |
+| --- | --- | --- |
+| Barangay documents | Request a certificate, clearance, or certificate of indigency and track pickup | Search requests, review them, and record collection |
+| Barangay ID | Submit an application with a photo and follow its status | Review applications and track printing and collection |
+| Community issues | Submit an issue report and follow its progress | Review reports and record a resolution or rejection |
+| Education | View assistance announcements and submit scholarship documents | Manage announcements, review applications, and request resubmission |
 
-## Other portal services
+## Deployment
 
-Residents can apply for a barangay ID, report community issues, view educational assistance announcements, and submit scholarship applications. The admin workspace includes resident records, application review, issue follow-up, and reports.
-
-## Example
-
-A fictional resident requests a Barangay Certificate for school requirements. After staff approve request `DOC-000001`, the resident sees **Approved** beside that same reference. A separate **Ready for Pickup** update tells the resident when to visit the barangay hall.
+The Spring Boot application serves the Thymeleaf pages and handles form submissions. Spring Security controls access to resident and admin areas. Spring Data JPA stores application records in PostgreSQL. The portal is deployed on Render with a custom domain.
 
 <!-- After the private workflow passes, extract its four PNGs into screenshots/ and remove the comment markers around the gallery below.
 
