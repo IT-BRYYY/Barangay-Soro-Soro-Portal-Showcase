@@ -238,7 +238,16 @@ screenshots/
 
 ## 🎯 Project Purpose
 
-I built the Barangay Soro Soro Resident Portal as my BSIT capstone at Trimex Colleges. The question behind it was what happens *after* a resident clicks Submit. A clearance needs a checklist and a release record. A scholarship application may need a replacement report card and a second review. Each decision has to reach the resident and remain available to the next staff member who opens the record.
+The Barangay Soro Soro Resident Portal was developed as a BSIT capstone at Trimex Colleges to make local services easier to access for residents of Barangay Soro-Soro in Biñan City, Laguna. The study identified a practical problem: residents often had to visit the hall just to start a request or ask for an update, while staff spent time filing and searching for records. The portal aims to reduce those follow-up trips and give barangay officials a single place to review applications, respond to concerns, and report on the services they provide.
+
+The research set four objectives:
+
+1. **Document requests and Barangay IDs.** Let residents request eligible documents, apply for a Barangay ID, and check when to bring originals or collect the finished document.
+2. **Scholarships and educational assistance.** Give students a way to submit scholarship requirements, follow their application status, and check assistance distribution announcements.
+3. **GPS-based community issue reporting.** Let residents send a concern directly to barangay officials and pinpoint where it happened. For a broken streetlight, for example, the resident can mark the affected location on the map.
+4. **Service and assistance reports.** Help staff review barangay transactions by day, week, month, year, or a custom date range, with individual records behind the totals.
+
+### Engineering skills applied
 
 The project gave me practical experience in ten areas:
 
