@@ -7,7 +7,7 @@ BSIT capstone at Trimex Colleges · Java 21 · Spring Boot · Thymeleaf · Postg
 
 A resident applying for a barangay clearance has two different questions: *Was my request approved?* and *Can I pick it up today?* The portal tracks those steps separately. A resident can check what to bring, submit an eligible request online, ask staff a question, and follow the same reference number through collection at the barangay hall.
 
-[Open the live portal](https://sorosoroservices.com) · [Follow a clearance request](#follow-a-clearance-request) · [Backend design](#backend-design) · [Testing](#testing)
+[Open the live portal](https://sorosoroservices.com) · [Follow a clearance request](#follow-a-clearance-request) · [Request lifecycle](#document-request-lifecycle) · [Backend design](#backend-design) · [Testing](#testing)
 
 <!-- When the public capstone walkthrough is ready, add its video link beside the live portal link. -->
 
@@ -71,16 +71,16 @@ The approval also creates a resident notification. The message identifies the re
 
 ![Resident notification with the approval message and matching document reference](screenshots/06-notifications.png)
 
-### Document request lifecycle
+### Document Request Lifecycle
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Pending
-    Pending --> Approved : Staff complete review
-    Pending --> Rejected : Staff reject request
-    Pending --> Cancelled : Resident cancels
-    Approved --> ReadyForPickup : Staff prepare document
-    ReadyForPickup --> Claimed : Staff confirm recipient
+    direction TB
+    PENDING --> APPROVED: Staff approve after checklist review
+    APPROVED --> READY_FOR_PICKUP: Staff mark document ready
+    READY_FOR_PICKUP --> CLAIMED: Staff confirm collection
+    PENDING --> REJECTED: Staff reject request
+    PENDING --> CANCELLED: Resident cancels request
 ```
 
 A request can stay **Pending** while staff wait for an original or a replacement copy. A hold records why review stopped. Resolving the issue lets staff resume work on the same application. At collection, staff confirm the recipient and the system records who released the document and when.
@@ -234,13 +234,39 @@ assets/portal-logo.png
 screenshots/
 ```
 
-## Project purpose
+---
 
-I built this portal for my BSIT capstone at Trimex Colleges. The central design question was what happens *after* a resident clicks Submit. For a clearance, staff need evidence and a release record. For a scholarship, they may need a corrected file and a second review. Modeling those steps gave me practical experience with Spring transactions, PostgreSQL records, role-based access, and browser tests that follow one application across two accounts.
+## 🎯 Project Purpose
 
-## Developer
+I built the Barangay Soro Soro Resident Portal as my BSIT capstone at Trimex Colleges. The question behind it was what happens *after* a resident clicks Submit. A clearance needs a checklist and a release record. A scholarship application may need a replacement report card and a second review. Each decision has to reach the resident and remain available to the next staff member who opens the record.
 
-**Mark Bryan Prieto** · BS Information Technology, Trimex Colleges  
-Java backend development · Spring Boot · PostgreSQL
+The project gave me practical experience in ten areas:
 
-[GitHub profile](https://github.com/IT-BRYYY)
+1. Building resident and admin workflows with Java, Spring Boot MVC, and Thymeleaf.
+2. Separating form handling, business rules, and PostgreSQL queries across controllers, services, and repositories.
+3. Using Spring Security to enforce role permissions and checking ownership before serving a resident’s checklist or supporting file.
+4. Modeling document-specific requirements, including originals to bring, copies to upload, and acceptable alternatives.
+5. Saving a document approval and its resident notification together in one database transaction.
+6. Using submission tokens to recognize retried requests and revision checks to detect stale edits.
+7. Tracking review decisions, corrections, and collection against a stable reference number.
+8. Building account registration against the resident master list and password recovery with expiring, single-use tokens.
+9. Generating paginated transaction reports, full printable registers, and CSV exports from the same selected period.
+10. Testing complete workflows with disposable PostgreSQL databases and separate browser sessions for residents and administrators.
+
+The most useful test followed a single clearance from both sides of the counter: a resident submitted it, an administrator checked the originals and approved it, and the resident signed back in to find the decision and notification under the same reference.
+
+---
+
+## 👨‍💻 Developer
+
+**Bryan — Aspiring Java Backend Developer**
+
+Mark Bryan Prieto · BS Information Technology, Trimex Colleges
+
+GitHub: [@IT-BRYYY](https://github.com/IT-BRYYY)
+
+**Primary Technologies:** Java 21 · Spring Boot · Spring Security · Thymeleaf · Spring Data JPA · PostgreSQL
+
+---
+
+*Barangay Soro Soro Resident Portal — From a resident’s first request to verified pickup at the barangay hall.*
